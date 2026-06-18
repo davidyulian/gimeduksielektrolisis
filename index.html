@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gim Edukasi: Sel Elektrolisis</title>
+    <style>
+        :root {
+            --bg-color: #0a0e17;
+            --card-bg: #121824;
+            --primary-neon: #00f0ff;
+            --secondary-neon: #7000ff;
+            --success-neon: #39ff14;
+            --danger-neon: #ff073a;
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(180deg, rgba(0,240,255,0.1) 0%, rgba(0,0,0,0) 100%);
+            width: 100%;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            text-shadow: 0 0 10px var(--primary-neon);
+            color: var(--primary-neon);
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--secondary-neon);
+            box-shadow: 0 0 20px rgba(112, 0, 255, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Progress Bar / Map Timeline */
+        .map-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .map-timeline::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #222c40;
+            z-index: 1;
+        }
+
+        .stage-node {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #1a2333;
+            border: 2px solid #222c40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: #667899;
+        }
+
+        .stage-node.active {
+            border-color: var(--primary-neon);
+            box-shadow: 0 0 15px var(--primary-neon);
+            color: var(--primary-neon);
+            background-color: var(--bg-color);
+        }
+
+        .stage-node.cleared {
+            border-color: var(--success-neon);
+            background-color: var(--success-neon);
+            color: var(--bg-color);
+        }
+
+        /* Content Area */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Interactive Elements */
+        .btn {
+            background: transparent;
+            border: 2px solid var(--primary-neon);
+            color: var(--primary-neon);
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-neon);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px var(--primary-neon);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #1a2333;
+            border: 1px solid #2d3d59;
+            color: var(--text-color);
+            padding: 15px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: #25334d;
+            border-color: var(--primary-neon);
+        }
+
+        /* Drag and Drop Specifics */
+        .drag-box-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .drop-zone {
+            background-color: #1a2333;
+            border: 2px dashed #2d3d59;
+            padding: 15px;
+            min-width: 150px;
+            min-height: 50px;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .drag-item {
+            background: linear-gradient(135deg, var(--secondary-neon), #4b0082);
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: grab;
+            display: inline-block;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        /* Memory Game Specifics */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .memory-card {
+            height: 100px;
+            background-color: var(--secondary-neon);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        .memory-card.flipped {
+            background-color: #1a2333;
+            border: 2px solid var(--primary-neon);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        /* Utility classes */
+        .text-center { text-align: center; }
+        .highlight { color: var(--primary-neon); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EKSPEDISI ARUS ELEKTRON</h1>
+        <p>Misi Sel Elektrolisis • Fase F Kelas 12</p>
+    </header>
+
+    <div class="game-container">
+        <div class="map-timeline" id="timeline">
+            <div class="stage-node active" id="node-1">1</div>
+            <div class="stage-node" id="node-2">2</div>
+            <div class="stage-node" id="node-3">3</div>
+            <div class="stage-node" id="node-4">4</div>
+            <div class="stage-node" id="node-5">5</div>
+            <div class="stage-node" id="node-6">6</div>
+            <div class="stage-node" id="node-7">7</div>
+        </div>
+
+        <div class="content-section active" id="stage-1">
+            <h2>Stasiun 1: Pengisian Daya & Briefing Aturan</h2>
+            <p>Selamat datang di laboratorium sirkuit digital, Kadet Kimia! Di sini kamu akan mengendalikan aliran listrik searah (DC) untuk memaksa reaksi kimia non-spontan terjadi.</p>
+            <blockquote>
+                <span class="highlight">Prinsip Utama:</span> Sel Elektrolisis mengubah energi listrik menjadi reaksi kimia. Arus elektron dipompa menuju tempat ideal untuk memicu reduksi dan oksidasi.
+            </blockquote>
+            <p>Selesaikan tantangan di setiap stasiun untuk menyambungkan kabel listrik utama menuju gerbang pelepasan energi!</p>
+            <div class="text-center">
+                <button class="btn" onclick="nextStage(2)">Alirkan Daya & Mulai!</button>
+            </div>
+        </div>
+
+        <div class="content-section" id="stage-2">
+            <h2>Stasiun 2: Perakitan Komponen Sel</h2>
+            <p>Aduh! Kabel listrik terputus karena label komponen sel teracak. Pasangkan istilah berikut ke deskripsi yang tepat agar arus stabil kembali.</p>
+            
+            <div style="margin-bottom: 20px;">
+                <div class="drag-item" draggable="true" id="drag1" ondragstart="drag(event)">Katoda</div>
+                <div class="drag-item" draggable="true" id="drag2" ondragstart="drag(event)">Anoda</div>
+                <div class="drag-item" draggable="true" id="drag3" ondragstart="drag(event)">Elektrolit</div>
+            </div>
+
+            <p>1. Kutub negatif tempat terjadinya reaksi reduksi:</p>
+            <div class="drop-zone" id="drop-katoda" ondrop="drop(event, 'Katoda')" ondragover="allowDrop(event)">Letakkan di sini</div>
+
+            <p>2. Kutub positif tempat penarikan anion untuk mengalami oksidasi:</p>
+            <div class="drop-zone" id="drop-anoda" ondrop="drop(event, 'Anoda')" ondragover="allowDrop(event)">Letakkan di sini</div>
+
+            <p>3. Zat cair kaya ion bebas yang menghantarkan listrik:</p>
+            <div class="drop-zone" id="drop-elektrolit" ondrop="drop(event, 'Elektrolit')" ondragover="allowDrop(event)">Letakkan di sini</div>
+
+            <div class="feedback" id="feedback-2"></div>
+            <div class="text-center">
+                <button class="btn" onclick="checkStage2()">Verifikasi Struktur</button>
+            </div>
+        </div>
+
+        <div class="content-section" id="stage-3">
+            <h2>Stasiun 3: Kompetisi Kation Katoda</h2>
+            <p>Arus mengalir ke larutan <span class="highlight">NaCl</span> dalam air. Terjadi kompetisi ketat antara ion Na<sup>+</sup> dengan molekul H<sub>2</sub>O di permukaan katoda.</p>
+            <p><strong>Pernyataan:</strong> "Pada elektrolisis larutan NaCl tersebut, ion Na<sup>+</sup> akan memenangkan kompetisi sehingga langsung direduksi menjadi logam natrium murni di katoda."</p>
+            
+            <div class="options-container">
+                <button class="option-btn" onclick="checkStage3(true)">BENAR</button>
+                <button class="option-btn" onclick="checkStage3(false)">SALAH</button>
+            </div>
+            <div class="feedback" id="feedback-3"></div>
+        </div>
+
+        <div class="content-section" id="stage-4">
+            <h2>Stasiun 4: Matriks Sifat Elektroda</h2>
+            <p>Buka pasang kartu matriks di bawah ini untuk mencocokkan jenis elektroda dengan karakteristik fungsionalnya!</p>
+            
+            <div class="memory-grid" id="memory-box">
+                </div>
+            <div class="feedback" id="feedback-4"></div>
+        </div>
+
+        <div class="content-section" id="stage-5">
+            <h2>Stasiun 5: Sensor Prediksi Produk Anoda</h2>
+            <p>Sistem mendeteksi adanya aliran listrik ke dalam larutan <span class="highlight">K<sub>2</sub>SO<sub>4</sub></span> menggunakan elektroda karbon (C) inert. Zat apa yang akan terdeteksi lepas di area elektro kompartemen anoda?</p>
+            
+            <div class="options-container">
+                <button class="option-btn" onclick="checkStage5('A')">A. Logam Kalium (K)</button>
+                <button class="option-btn" onclick="checkStage5('B')">B. Gas Hidrogen (H<sub>2</sub>)</button>
+                <button class="option-btn" onclick="checkStage5('C')">C. Gas Oksigen (O<sub>2</sub>)</button>
+                <button class="option-btn" onclick="checkStage5('D')">D. Gas Sulfur Dioksida (SO<sub>2</sub>)</button>
+            </div>
+            <div class="feedback" id="feedback-5"></div>
+        </div>
+
+        <div class="content-section" id="stage-6">
+            <h2>Stasiun 6: Kalkulator Kuantitatif Faraday</h2>
+            <p>Arus konstan sebesar <span class="highlight">10 Ampere</span> dialirkan ke dalam tangki berisi larutan CuSO<sub>4</sub> selama <span class="highlight">965 detik</span>. Hitunglah berapa massa endapan tembaga (Cu) yang berhasil dikumpulkan pada Katoda!</p>
+            <p><em>Data Konstanta: Ar Cu = 63,5 ; 1 Faraday = 96.500 C/mol</em></p>
+            
+            <div class="options-container">
+                <button class="option-btn" onclick="checkStage6('A')">A. 1,587 gram</button>
+                <button class="option-btn" onclick="checkStage6('B')">B. 3,175 gram</button>
+                <button class="option-btn" onclick="checkStage6('C')">C. 6,350 gram</button>
+                <button class="option-btn" onclick="checkStage6('D')">D. 31,75 gram</button>
+            </div>
+            <div class="feedback" id="feedback-6"></div>
+        </div>
+
+        <div class="content-section id-stage-7" id="stage-7">
+            <h2 class="text-center" style="color: var(--success-neon); font-size: 2.2rem;">⚡ MISI SELESAI! ⚡</h2>
+            <p class="text-center" style="font-size: 1.2rem;">Selamat, Kadet! Kamu berhasil mengalirkan seluruh arus elektron secara sempurna tanpa korsleting konsep!</p>
+            <div style="background: rgba(57,255,20,0.1); border: 2px solid var(--success-neon); padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
+                <p><strong>Pencapaian Kompetensi Kimia Elektrokimia:</strong></p>
+                <p>✓ Menguasai Struktur Komponen Sel Elektrolisis<br>
+                ✓ Mahir Memprediksi Reaksi Kompetisi Katoda & Anoda<br>
+                ✓ Tepat Menghitung Aspek Kuantitatif Hukum Faraday I</p>
+            </div>
+            <p class="text-center">Gerbang Pelepasan Daya Terbuka. Kamu siap menghadapi ujian kimia tingkat tinggi!</p>
+            <div class="text-center">
+                <button class="btn" style="border-color: var(--success-neon); color: var(--success-neon);" onclick="restartGame()">Ulangi Ekspedisi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Audio simulator menggunakan Web Audio API untuk membuat sound effect digital sederhana
+        function playSound(type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, ctx.currentTime);
+                osc.frequency.setValueAtTime(100, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.05);
+            }
+        }
+
+        // Alur Navigasi Stage
+        function nextStage(stageNum) {
+            playSound('click');
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`stage-${stageNum}`).classList.add('active');
+            
+            // Update Timeline Map Bar
+            document.getElementById(`node-${stageNum-1}`).classList.add('cleared');
+            document.getElementById(`node-${stageNum}`).classList.add('active');
+        }
+
+        // Drag and Drop Logic (Stage 2)
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev, name) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            var draggedElement = document.getElementById(data);
+            if(draggedElement.innerText === name) {
+                ev.target.innerHTML = `<span style="color: var(--success-neon)">★ ${name}</span>`;
+                ev.target.style.borderColor = 'var(--success-neon)';
+                draggedElement.style.display = 'none';
+                playSound('click');
+            } else {
+                playSound('fail');
+            }
+        }
+
+        function checkStage2() {
+            const zones = document.querySelectorAll('.drop-zone');
+            let allCorrect = true;
+            zones.forEach(zone => {
+                if(!zone.innerHTML.includes('★')) allCorrect = false;
+            });
+
+            const fb = document.getElementById('feedback-2');
+            if(allCorrect) {
+                fb.style.color = 'var(--success-neon)';
+                fb.innerText = "Sistem Normal! Kabel terhubung sempurna. Mengalihkan daya...";
+                playSound('success');
+                setTimeout(() => nextStage(3), 1500);
+            } else {
+                fb.style.color = 'var(--danger-neon)';
+                fb.innerText = "Komponen belum lengkap atau ada posisi sirkuit yang salah!";
+                playSound('fail');
+            }
+        }
+
+        // True or False Logic (Stage 3)
+        function checkStage3(answer) {
+            const fb = document.getElementById('feedback-3');
+            if (answer === false) {
+                fb.style.color = 'var(--success-neon)';
+                fb.innerText = "Benar! Potensial reduksi air (H2O) lebih besar dari Na+, sehingga air yang tereduksi menjadi gas H2.";
+                playSound('success');
+                setTimeout(() => { initMemoryGame(); nextStage(4); }, 2500);
+            } else {
+                fb.style.color = 'var(--danger-neon)';
+                fb.innerText = "Salah! Ingat, Na+ adalah logam golongan aktif (IA). Di dalam larutan air, airlah yang akan mengalahkannya di katoda.";
+                playSound('fail');
+            }
+        }
+
+        // Memory Game Logic (Stage 4)
+        let cardData = [
+            { id: 1, text: "Pt & C", match: "inert" },
+            { id: 2, text: "Elektroda Inert (Pasif)", match: "inert" },
+            { id: 3, text: "Cu & Ag", match: "aktif" },
+            { id: 4, text: "Elektroda Aktif", match: "aktif" }
+        ];
+        let selectedCards = [];
+        let matchedCount = 0;
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memory-box');
+            grid.innerHTML = '';
+            // Acak kartu sederhana
+            cardData.sort(() => Math.random() - 0.5);
+            cardData.forEach((data, index) => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.innerText = "🔒 CARD";
+                card.dataset.index = index;
+                card.onclick = () => flipCard(card, data);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(cardElement, data) {
+            if (cardElement.classList.contains('flipped') || selectedCards.length >= 2) return;
+            playSound('click');
+            cardElement.classList.add('flipped');
+            cardElement.innerText = data.text;
+            selectedCards.push({ element: cardElement, data: data });
+
+            if (selectedCards.length === 2) {
+                setTimeout(checkMemoryMatch, 1000);
+            }
+        }
+
+        function checkMemoryMatch() {
+            const card1 = selectedCards[0];
+            const card2 = selectedCards[1];
+
+            if (card1.data.match === card2.data.match) {
+                card1.element.style.borderColor = 'var(--success-neon)';
+                card2.element.style.borderColor = 'var(--success-neon)';
+                matchedCount += 2;
+                playSound('success');
+                if (matchedCount === cardData.length) {
+                    document.getElementById('feedback-4').innerText = "Matriks sinkron! Menuju sensor anoda...";
+                    setTimeout(() => nextStage(5), 1500);
+                }
+            } else {
+                card1.element.classList.remove('flipped');
+                card2.element.classList.remove('flipped');
+                card1.element.innerText = "🔒 CARD";
+                card2.element.innerText = "🔒 CARD";
+                playSound('fail');
+            }
+            selectedCards = [];
+        }
+
+        // Pilihan Ganda Anoda (Stage 5)
+        function checkStage5(ans) {
+            const fb = document.getElementById('feedback-5');
+            if (ans === 'C') {
+                fb.style.color = 'var(--success-neon)';
+                fb.innerText = "Tepat Sekali! Ion SO4(2-) adalah sisa asam oksi yang sukar dioksidasi. Air yang mengambil alih tugas tersebut di anoda untuk melepas Gas Oksigen (O2).";
+                playSound('success');
+                setTimeout(() => nextStage(6), 3000);
+            } else {
+                fb.style.color = 'var(--danger-neon)';
+                fb.innerText = "Salah sensor! Perhatikan sisa asam oksi larutan dan elektroda inertnya.";
+                playSound('fail');
+            }
+        }
+
+        // Hitungan Faraday (Stage 6)
+        function checkStage6(ans) {
+            const fb = document.getElementById('feedback-6');
+            if (ans === 'B') {
+                fb.style.color = 'var(--success-neon)';
+                fb.innerText = "Luar biasa! Perhitungan tepat: w = (e * i * t) / 96500 = (63,5/2 * 10 * 965) / 96500 = 3,175 gram.";
+                playSound('success');
+                setTimeout(() => nextStage(7), 3000);
+            } else {
+                fb.style.color = 'var(--danger-neon)';
+                fb.innerText = "Hasil kalkulasi keliru. Ingat valensi Cu dalam CuSO4 adalah +2, sehingga e = Ar/2.";
+                playSound('fail');
+            }
+        }
+
+        // Restart Game
+        function restartGame() {
+            playSound('click');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
